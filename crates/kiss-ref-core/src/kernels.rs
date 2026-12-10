@@ -847,6 +847,7 @@ mod tests {
             Dtype::F8e5m2fnuz,
             Dtype::F8e8m0,
             Dtype::F8e6m2,
+            Dtype::F8e4m3b15,
         ] {
             assert!(acc.is_float(), "{acc:?} is float-kind");
             match guard_accumulator::<f32>(acc) {

@@ -226,7 +226,11 @@ fn coverage_support_consistency() {
                     Dtype::C64 | Dtype::C128 => op.is_complex(),
                     // sk4: reserved FP8 variants + MX scales are recognized but decline
                     // compute — never Done (§6.1-0001).
-                    Dtype::F8e4m3fnuz | Dtype::F8e5m2fnuz | Dtype::F8e8m0 | Dtype::F8e6m2 => false,
+                    Dtype::F8e4m3fnuz
+                    | Dtype::F8e5m2fnuz
+                    | Dtype::F8e8m0
+                    | Dtype::F8e6m2
+                    | Dtype::F8e4m3b15 => false,
                     _ if int_spec(d).is_some() => int_supported(op) || int_tensor_supported(op),
                     _ => false,
                 };
@@ -366,12 +370,13 @@ fn coverage_reserved_and_mx_dtypes_not_applicable() {
             Dtype::F8e5m2fnuz,
             Dtype::F8e8m0,
             Dtype::F8e6m2,
+            Dtype::F8e4m3b15,
         ] {
             assert_eq!(support(op, d), Support::NotApplicable, "{op:?}/{d:?}");
         }
     }
     // recognized-vs-unknown: they parse (Some), distinct from an unknown token (None).
-    for tok in ["f8e4m3fnuz", "f8e5m2fnuz", "f8e8m0", "f8e6m2"] {
+    for tok in ["f8e4m3fnuz", "f8e5m2fnuz", "f8e8m0", "f8e6m2", "f8e4m3b15"] {
         assert!(Dtype::from_token(tok).is_some(), "{tok} recognized");
     }
     assert!(
