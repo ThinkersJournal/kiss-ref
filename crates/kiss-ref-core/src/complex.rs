@@ -200,17 +200,19 @@ pub fn cdiv<T: ScalarFloat>(z: Cplx<T>, w: Cplx<T>) -> Cplx<T> {
     let (mut a, mut b) = (z.re, z.im);
     let (mut c, mut d) = (w.re, w.im);
     let t = c.mul(c).add(d.mul(d));
-    // Divide only for a genuinely nonzero denominator; a zero denominator yields
-    // the NaN placeholder that trips the recovery block below (no real `div`/0).
-    let (mut x, mut y) = if is_zero(t) {
+    // A complex zero denominator yields the NaN placeholder that trips the recovery
+    // block below. A nonzero denominator whose `c² + d²` underflows to zero is not
+    // one: it takes the real decomposition (§6.18-0006).
+    let zero_w = is_zero(c) && is_zero(d);
+    let (mut x, mut y) = if zero_w {
         (nan::<T>(), nan::<T>())
     } else {
         (a.mul(c).add(b.mul(d)).div(t), b.mul(c).sub(a.mul(d)).div(t))
     };
     if x.is_nan() && y.is_nan() {
-        if is_zero(t) && (!a.is_nan() || !b.is_nan()) {
-            // Nonzero finite numerator over a complex zero → complex infinity
-            // (Annex G G.5.1): `copysign(∞, c)·a  +  i·copysign(∞, c)·b`.
+        if zero_w && (!a.is_nan() || !b.is_nan()) {
+            // A numerator with a non-NaN lane over a complex zero:
+            // `copysign(∞, c)·a  +  i·copysign(∞, c)·b` (the zero's sign counts).
             let inf_c = inf::<T>().copysign(c);
             x = inf_c.mul(a);
             y = inf_c.mul(b);
@@ -541,6 +543,15 @@ mod tests {
         let r = cdiv(c(2.0, 3.0), c(0.0, 0.0));
         assert_eq!(r.re, f64::INFINITY);
         assert_eq!(r.im, f64::INFINITY);
+    }
+
+    #[test]
+    fn cdiv_underflowed_denominator_is_not_a_complex_zero() {
+        // c² + d² underflows to +0, but (c, d) is nonzero: the real decomposition
+        // gives (2e-200 / +0, +0 / +0).
+        let r = cdiv(c(1.0, 1.0), c(1e-200, 1e-200));
+        assert_eq!(r.re, f64::INFINITY);
+        assert!(r.im.is_nan());
     }
 
     #[test]
