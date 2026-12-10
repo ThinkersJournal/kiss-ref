@@ -74,7 +74,13 @@ fn bitcast_declines_are_typed() {
             "dst {d:?}"
         );
     }
-    for d in [D::F8e8m0, D::F8e4m3fnuz, D::F8e5m2fnuz, D::F8e6m2] {
+    for d in [
+        D::F8e8m0,
+        D::F8e4m3fnuz,
+        D::F8e5m2fnuz,
+        D::F8e6m2,
+        D::F8e4m3b15,
+    ] {
         assert_eq!(
             bitcast_bits(d, D::U8, 0),
             Err(Error::ReservedOrScaleDtype(d)),

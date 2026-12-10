@@ -50,7 +50,7 @@ pub enum NumericKind {
     Complex,
 }
 
-/// The KISS-Classify §6.1 pinned scalar dtype set — exactly 34 dtypes (24 at sk4/sk5; the three MX element formats are additive at sk6; the seven union-batch-1 tokens are additive at kiss-conformance 0.24.0).
+/// The KISS-Classify §6.1 pinned scalar dtype set — exactly 35 dtypes (24 at sk4/sk5; the three MX element formats are additive at sk6; the seven union-batch-1 tokens are additive at kiss-conformance 0.24.0).
 ///
 /// Token spelling is normative and case-sensitive (KISS-CLASSIFY §6.1 / the same
 /// exact-spelling discipline KISS-OPS-6.1-0002 applies to ops). At sk4 the integer
@@ -154,12 +154,15 @@ pub enum Dtype {
     /// single NaN `0x7F`, finite range `[0, 448]` — the NVFP4 per-16 block scale (§6.1-0020).
     /// A scale type like `f8e8m0`: it declines compute in a value position. Additive (union batch 1).
     F8ue4m3,
+    /// FP8 E4M3 with exponent bias **15** (sign 1, exponent 4, mantissa 3), every byte finite
+    /// (§6.1-0021). **Reserved**: recognized on parse, no computation semantics. Additive (union batch 2).
+    F8e4m3b15,
 }
 
 impl Dtype {
     /// Every dtype in the KISS-Classify §6.1 set, in table order. The coverage
     /// gate iterates this to enumerate the (op × dtype) matrix.
-    pub const ALL: [Dtype; 34] = [
+    pub const ALL: [Dtype; 35] = [
         Dtype::F16,
         Dtype::Bf16,
         Dtype::F32,
@@ -194,6 +197,7 @@ impl Dtype {
         Dtype::U256,
         Dtype::F8e3m4,
         Dtype::F8ue4m3,
+        Dtype::F8e4m3b15,
     ];
 
     /// The normative, case-sensitive KISS token for this dtype.
@@ -233,13 +237,14 @@ impl Dtype {
             Dtype::U256 => "u256",
             Dtype::F8e3m4 => "f8e3m4",
             Dtype::F8ue4m3 => "f8ue4m3",
+            Dtype::F8e4m3b15 => "f8e4m3b15",
         }
     }
 
     /// Parse a dtype from its normative token. Returns `None` for any token
     /// outside the §6.1 set (KISS-CLASSIFY: a token outside the set is not a
     /// dtype of this version — the *unknown-token* verdict). A **reserved** dtype
-    /// (`f8e4m3fnuz`/`f8e5m2fnuz`/`f8e6m2`) and the MX **scale** `f8e8m0` DO parse
+    /// (`f8e4m3fnuz`/`f8e5m2fnuz`/`f8e6m2`/`f8e4m3b15`) and the MX **scale** `f8e8m0` DO parse
     /// here — they are recognized members of the closed vocabulary — but decline
     /// compute in a value position ([`Dtype::declines_compute`]).
     pub fn from_token(tok: &str) -> Option<Dtype> {
@@ -266,7 +271,8 @@ impl Dtype {
             | Dtype::F6e3m2
             | Dtype::F128
             | Dtype::F8e3m4
-            | Dtype::F8ue4m3 => NumericKind::Float,
+            | Dtype::F8ue4m3
+            | Dtype::F8e4m3b15 => NumericKind::Float,
             Dtype::I8
             | Dtype::I16
             | Dtype::I32
@@ -306,7 +312,8 @@ impl Dtype {
             | Dtype::F8e8m0
             | Dtype::F8e6m2
             | Dtype::F8e3m4
-            | Dtype::F8ue4m3 => 8,
+            | Dtype::F8ue4m3
+            | Dtype::F8e4m3b15 => 8,
             Dtype::I4 | Dtype::U4 | Dtype::F4e2m1 => 4,
             Dtype::F6e2m3 | Dtype::F6e3m2 => 6,
             Dtype::B1 => 1,
@@ -335,12 +342,15 @@ impl Dtype {
         matches!(self.numeric_kind(), NumericKind::Complex)
     }
 
-    /// True for the **reserved** dtypes (`f8e4m3fnuz`/`f8e5m2fnuz`/`f8e6m2`): part of the
+    /// True for the **reserved** dtypes (`f8e4m3fnuz`/`f8e5m2fnuz`/`f8e6m2`/`f8e4m3b15`): part of the
     /// closed sk4 vocabulary (recognized on parse) but with **no computation semantics at this
     /// schema version** (§6.1-0001, §6.1-0013). Activating a reserved spelling is a future
     /// additive schema event. Agrees with KISS's `dtype_manifest.json` `reserved` column.
     pub const fn is_reserved(self) -> bool {
-        matches!(self, Dtype::F8e4m3fnuz | Dtype::F8e5m2fnuz | Dtype::F8e6m2)
+        matches!(
+            self,
+            Dtype::F8e4m3fnuz | Dtype::F8e5m2fnuz | Dtype::F8e6m2 | Dtype::F8e4m3b15
+        )
     }
 
     /// True for the one OCP-Microscaling **scale** dtype with a pinned encoding, `f8e8m0`: a
@@ -380,10 +390,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn classify_dtype_set_has_exactly_thirty_four() {
-        // KISS-CLASSIFY-6.1-0001: the scalar dtype set is exactly 34 tokens (24 at sk4, +3 MX element formats at sk6,
-        // +7 union-batch-1 tokens at kiss-conformance 0.24.0).
-        assert_eq!(Dtype::ALL.len(), 34);
+    fn classify_dtype_set_has_exactly_thirty_five() {
+        // KISS-CLASSIFY-6.1-0001: the scalar dtype set is exactly 35 tokens (24 at sk4, +3 MX element formats at sk6,
+        // +7 union-batch-1 tokens at kiss-conformance 0.24.0; +1 reserved at 0.25.0).
+        assert_eq!(Dtype::ALL.len(), 35);
     }
 
     #[test]
@@ -402,11 +412,11 @@ mod tests {
         for d in Dtype::ALL {
             assert_eq!(Dtype::from_token(d.token()), Some(d), "round-trip {d:?}");
         }
-        // Uniqueness: 34 distinct tokens.
+        // Uniqueness: 35 distinct tokens.
         let mut toks: Vec<&str> = Dtype::ALL.iter().map(|d| d.token()).collect();
         toks.sort_unstable();
         toks.dedup();
-        assert_eq!(toks.len(), 34, "all 34 tokens must be distinct");
+        assert_eq!(toks.len(), 35, "all 35 tokens must be distinct");
     }
 
     #[test]
@@ -465,6 +475,15 @@ mod tests {
     }
 
     #[test]
+    fn classify_f8e4m3b15_is_reserved_8_bit_float() {
+        // KISS-CLASSIFY-6.1-0021 (kiss-conformance 0.25.0); literals from the clause.
+        let d = Dtype::from_token("f8e4m3b15").expect("recognized, not unknown");
+        assert_eq!((d.bits(), d.numeric_kind()), (8, NumericKind::Float));
+        assert!(d.is_reserved() && d.declines_compute() && !d.is_mx_scale());
+        assert_eq!(Dtype::ALL[34], d, "appended: no earlier ordinal moves");
+    }
+
+    #[test]
     fn classify_sk3_spellings_are_no_longer_dtypes() {
         // The sk3 spellings (and never-valid tokens) must not parse at sk4.
         for bad in [
@@ -489,6 +508,7 @@ mod tests {
             Dtype::F8e5m2fnuz,
             Dtype::F8e8m0,
             Dtype::F8e6m2,
+            Dtype::F8e4m3b15,
         ];
         for d in declining {
             assert_eq!(Dtype::from_token(d.token()), Some(d), "recognized {d:?}");

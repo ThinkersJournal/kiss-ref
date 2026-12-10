@@ -5,6 +5,13 @@ All notable changes to the published crates (`kiss-classify-vocab`, `kiss-ops-vo
 conformance crate is unpublished. Format follows [Keep a Changelog]; versions are
 [SemVer].
 
+## [0.7.0] — 2026-12-09
+
+**BREAKING.** `Dtype::ALL` is now `[Dtype; 35]`, so code that names its length no longer compiles. Number proposed, the PM allocates.
+
+- `kiss-classify-vocab::Dtype` gains `F8e4m3b15` (KISS union batch 2, kiss-conformance 0.25.0, KISS-CLASSIFY-6.1-0021), appended after `F8ue4m3`. It is **reserved**: `from_token` recognizes it, `is_reserved()` and `declines_compute()` are true, and evaluators decline it by name.
+- Vendored `dtype_manifest.json` re-vendored from KISS `cc436a2` (35 rows; blob `f9d32367`).
+
 ## [0.6.2] — 2026-11-26
 
 - `kiss-classify-vocab::Dtype` gains the seven tokens of KISS union batch 1 (kiss-conformance 0.24.0, KISS-CLASSIFY-6.1-0017..-0020; CireSnave board 501 "A", board 515): `F128` (IEEE binary128), `I128`, `U128`, `I256`, `U256`, `F8e3m4` (IEEE-style FP8 E3M4) and `F8ue4m3` (the unsigned NVFP4 scale), appended after `F6e3m2` so `Dtype::ALL` (now 34) keeps the first 27 in place. `F8ue4m3` is a scale type (`is_mx_scale()` and `declines_compute()` are true, as for `F8e8m0`). Additive: `Dtype` is `#[non_exhaustive]`; number proposed 0.6.2, the PM allocates.
