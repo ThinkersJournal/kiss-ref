@@ -5,6 +5,13 @@ All notable changes to the published crates (`kiss-classify-vocab`, `kiss-ops-vo
 conformance crate is unpublished. Format follows [Keep a Changelog]; versions are
 [SemVer].
 
+## [0.7.1] — 2026-12-10
+
+Number proposed, the PM allocates.
+
+- `cdiv`: a nonzero denominator whose `c² + d²` underflows to zero now takes the real decomposition, as KISS-OPS-6.18-0006 requires; it was treated as a complex zero.
+- Tests pin the zero signs of KISS-OPS-6.18-0006 as amended in kiss-conformance 0.33.0 (the sign of a zero in the denominator counts). `cdiv` already produced them.
+
 ## [0.7.0] — 2026-12-09
 
 **BREAKING.** `Dtype::ALL` is now `[Dtype; 35]`, so code that names its length no longer compiles. Number proposed, the PM allocates.

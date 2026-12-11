@@ -122,10 +122,49 @@ fn test_ops_cdiv_annexg() {
     let z = cdiv(c(2.0, 3.0), c(0.0, 0.0));
     assert_eq!(z.re, INF);
     assert_eq!(z.im, INF);
+    assert_cdiv_zero_signs();
+    assert_cdiv_infinite_denominator_signs();
     // Complex-infinity numerator over finite denom → complex infinity.
     let big = cdiv(c(INF, INF), c(1.0, 0.0));
     assert!(big.re.is_infinite() || big.im.is_infinite());
     assert!(!(big.re.is_nan() && big.im.is_nan()));
+}
+
+/// §6.18-0006: over a complex zero the result is `copysign(∞, c)·(a, b)`; the sign
+/// of the zero `c` counts and the sign of `d` does not.
+fn assert_cdiv_zero_signs() {
+    for d in [0.0, -0.0] {
+        assert_eq!(cdiv(c(2.0, 3.0), c(-0.0, d)), c(-INF, -INF));
+        assert_eq!(cdiv(c(-2.0, 3.0), c(0.0, d)), c(-INF, INF));
+        assert_eq!(cdiv(c(INF, 2.0), c(-0.0, d)), c(-INF, -INF));
+    }
+    let q = cdiv(c(0.0, 3.0), c(-0.0, 0.0)); // ∞·0 in the zero lane
+    assert!(q.re.is_nan() && q.im == -INF);
+    let q = cdiv(c(NAN, 3.0), c(0.0, 0.0));
+    assert!(q.re.is_nan() && q.im == INF);
+}
+
+/// §6.18-0006: a finite numerator over a complex infinity is a complex zero whose
+/// signs follow `(a·c₁ + b·d₁, b·c₁ − a·d₁)`.
+fn assert_cdiv_infinite_denominator_signs() {
+    let cases = [
+        (c(1.0, 1.0), c(INF, 4.0), c(0.0, 0.0)),
+        (c(1.0, 1.0), c(-INF, 4.0), c(-0.0, -0.0)),
+        (c(1.0, 1.0), c(4.0, INF), c(0.0, -0.0)),
+        (c(1.0, 1.0), c(4.0, -INF), c(-0.0, 0.0)),
+        (c(-2.0, 3.0), c(INF, 4.0), c(-0.0, 0.0)),
+        (c(-0.0, -0.0), c(INF, 0.0), c(-0.0, 0.0)),
+        (c(-0.0, -0.0), c(INF, -0.0), c(0.0, -0.0)),
+    ];
+    for (z, w, want) in cases {
+        let q = cdiv(z, w);
+        assert!(
+            bit_eq(q.re, want.re) && bit_eq(q.im, want.im),
+            "{q:?} != {want:?}"
+        );
+    }
+    let q = cdiv(c(f64::MAX, f64::MAX), c(INF, INF)); // 0·∞ where the sum overflows
+    assert!(q.re.is_nan() && q.im == 0.0);
 }
 
 // ---- §6.18-0007 cabs / §6.18-0008 carg --------------------------------------
