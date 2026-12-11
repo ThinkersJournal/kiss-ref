@@ -158,7 +158,10 @@ fn assert_cdiv_infinite_denominator_signs() {
     ];
     for (z, w, want) in cases {
         let q = cdiv(z, w);
-        assert!(bit_eq(q.re, want.re) && bit_eq(q.im, want.im), "{q:?} != {want:?}");
+        assert!(
+            bit_eq(q.re, want.re) && bit_eq(q.im, want.im),
+            "{q:?} != {want:?}"
+        );
     }
     let q = cdiv(c(f64::MAX, f64::MAX), c(INF, INF)); // 0·∞ where the sum overflows
     assert!(q.re.is_nan() && q.im == 0.0);
