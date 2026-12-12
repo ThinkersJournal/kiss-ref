@@ -5,6 +5,13 @@ All notable changes to the published crates (`kiss-classify-vocab`, `kiss-ops-vo
 conformance crate is unpublished. Format follows [Keep a Changelog]; versions are
 [SemVer].
 
+## [0.8.0] — 2026-12-12
+
+**BREAKING.** `Dtype::ALL` is now `[Dtype; 36]`, so code that names its length no longer compiles. Number proposed, the PM allocates.
+
+- `kiss-classify-vocab::Dtype` gains `F8ue5m3` (KISS union batch 3, kiss-conformance 0.35.0, KISS-CLASSIFY-6.1-0022), appended after `F8e4m3b15`. It is a scale type like `F8ue4m3`: `is_mx_scale()` and `declines_compute()` are true, it is not reserved, and evaluators decline it by name.
+- Vendored `dtype_manifest.json` re-vendored from KISS `6eb6cc6` (36 rows; blob `2d31ca73`).
+
 ## [0.7.1] — 2026-12-10
 
 Number proposed, the PM allocates.
