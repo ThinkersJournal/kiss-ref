@@ -230,7 +230,8 @@ fn coverage_support_consistency() {
                     | Dtype::F8e5m2fnuz
                     | Dtype::F8e8m0
                     | Dtype::F8e6m2
-                    | Dtype::F8e4m3b15 => false,
+                    | Dtype::F8e4m3b15
+                    | Dtype::F8ue5m3 => false,
                     _ if int_spec(d).is_some() => int_supported(op) || int_tensor_supported(op),
                     _ => false,
                 };
@@ -371,12 +372,20 @@ fn coverage_reserved_and_mx_dtypes_not_applicable() {
             Dtype::F8e8m0,
             Dtype::F8e6m2,
             Dtype::F8e4m3b15,
+            Dtype::F8ue5m3,
         ] {
             assert_eq!(support(op, d), Support::NotApplicable, "{op:?}/{d:?}");
         }
     }
     // recognized-vs-unknown: they parse (Some), distinct from an unknown token (None).
-    for tok in ["f8e4m3fnuz", "f8e5m2fnuz", "f8e8m0", "f8e6m2", "f8e4m3b15"] {
+    for tok in [
+        "f8e4m3fnuz",
+        "f8e5m2fnuz",
+        "f8e8m0",
+        "f8e6m2",
+        "f8e4m3b15",
+        "f8ue5m3",
+    ] {
         assert!(Dtype::from_token(tok).is_some(), "{tok} recognized");
     }
     assert!(

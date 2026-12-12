@@ -80,6 +80,7 @@ fn bitcast_declines_are_typed() {
         D::F8e5m2fnuz,
         D::F8e6m2,
         D::F8e4m3b15,
+        D::F8ue5m3,
     ] {
         assert_eq!(
             bitcast_bits(d, D::U8, 0),

@@ -59,3 +59,20 @@ fn union_batch1_tokens_decline_cast_by_name() {
     );
     assert_eq!(support(Op::Cast, Dtype::I32), Support::Done);
 }
+
+#[test]
+fn union_batch3_scale_declines_cast_by_name() {
+    let d = Dtype::F8ue5m3;
+    let r = cast_bits(
+        1,
+        d,
+        Dtype::F32,
+        CastRounding::NearestEven,
+        CastSaturation::Clamp,
+    );
+    assert!(
+        matches!(r, Err(Error::ReservedOrScaleDtype(x)) if x == d),
+        "{r:?}"
+    );
+    assert_ne!(support(Op::Cast, d), Support::Done);
+}
