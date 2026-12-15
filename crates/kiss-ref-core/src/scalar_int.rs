@@ -55,11 +55,13 @@ pub fn int_spec(d: Dtype) -> Option<(u32, bool)> {
         Dtype::I32 => (32, true),
         Dtype::I64 => (64, true),
         Dtype::I4 => (4, true),
+        Dtype::I2 => (2, true),
         Dtype::U8 => (8, false),
         Dtype::U16 => (16, false),
         Dtype::U32 => (32, false),
         Dtype::U64 => (64, false),
         Dtype::U4 => (4, false),
+        Dtype::U2 => (2, false),
         Dtype::B1 => (1, false),
         _ => return None,
     })

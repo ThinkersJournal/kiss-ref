@@ -55,6 +55,8 @@ fn bitcast_declines_are_typed() {
     for d in [
         D::I4,
         D::U4,
+        D::I2,
+        D::U2,
         D::B1,
         D::F4e2m1,
         D::F6e2m3,

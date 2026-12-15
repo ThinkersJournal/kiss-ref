@@ -12,7 +12,7 @@ use kiss_ref_core::{
     tensor_supported, Support,
 };
 
-const INT_DTYPES: [Dtype; 11] = [
+const INT_DTYPES: [Dtype; 13] = [
     Dtype::I8,
     Dtype::I16,
     Dtype::I32,
@@ -23,6 +23,8 @@ const INT_DTYPES: [Dtype; 11] = [
     Dtype::U64,
     Dtype::I4,
     Dtype::U4,
+    Dtype::I2,
+    Dtype::U2,
     Dtype::B1,
 ];
 
@@ -59,7 +61,7 @@ fn coverage_ledger_reports_done_and_pending() {
 #[test]
 fn coverage_int_tensor_lane_done_on_integers() {
     // The integer-capable tensor ops (atoms + argmax/any/all/cum*) are Done on
-    // every integer dtype, incl. the packed i4/u4/b1.
+    // every integer dtype, incl. the packed i2/u2/i4/u4/b1.
     let mut checked = 0usize;
     for &op in Op::ALL {
         if int_tensor_supported(op) {
