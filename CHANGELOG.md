@@ -5,6 +5,13 @@ All notable changes to the published crates (`kiss-classify-vocab`, `kiss-ops-vo
 conformance crate is unpublished. Format follows [Keep a Changelog]; versions are
 [SemVer].
 
+## [0.9.0] — 2026-12-14
+
+**BREAKING.** `Dtype::ALL` is now `[Dtype; 38]`, so code that names its length no longer compiles. Number proposed, the PM allocates.
+
+- `kiss-classify-vocab::Dtype` gains `I2` and `U2` (KISS union batch 4, kiss-conformance 0.36.0, KISS-CLASSIFY-6.1-0023), appended after `F8ue5m3`. They are usable 2-bit integers: the integer evaluators wrap them at 2 bits, like `i4`/`u4`.
+- Vendored `dtype_manifest.json` re-vendored from KISS `a27d5b3` (38 rows; blob `e13700c3`).
+
 ## [0.8.0] — 2026-12-12
 
 **BREAKING.** `Dtype::ALL` is now `[Dtype; 36]`, so code that names its length no longer compiles. Number proposed, the PM allocates.

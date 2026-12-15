@@ -238,3 +238,12 @@ fn test_ops_int_packed_subbyte_tensor_lane() {
     let b = tensor_int::reduce(&t(&[1, 1], &[2]).view(), Dtype::B1, Monoid::Sum, &[0]).unwrap();
     assert_eq!(b.as_slice(), &[0]);
 }
+
+#[test]
+fn two_bit_integers_wrap_at_two_bits() {
+    // KISS-CLASSIFY-6.1-0023: i2 is [-2, 1], u2 is [0, 3].
+    assert_eq!(ev(Op::Add, Dtype::I2, &[1, 1]), -2);
+    assert_eq!(ev(Op::Sub, Dtype::I2, &[-2, 1]), 1);
+    assert_eq!(ev(Op::Add, Dtype::U2, &[3, 1]), 0);
+    assert_eq!(ev(Op::Sub, Dtype::U2, &[0, 1]), 3);
+}

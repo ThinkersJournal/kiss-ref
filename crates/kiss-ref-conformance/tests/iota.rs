@@ -88,6 +88,8 @@ fn iota_is_exact_or_declines() {
         D::Bool,
         D::I4,
         D::U4,
+        D::I2,
+        D::U2,
         D::B1,
         D::F8e4m3fn,
         D::F8e5m2,
