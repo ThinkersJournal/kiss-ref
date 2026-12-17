@@ -5,6 +5,10 @@ All notable changes to the published crates (`kiss-classify-vocab`, `kiss-ops-vo
 conformance crate is unpublished. Format follows [Keep a Changelog]; versions are
 [SemVer].
 
+## [Unreleased]
+
+- Docs only: `DESIGN.md` spec pin now reads the 0.9.x line binds KISS `870eb2b` (`sk8`, conformance 0.36.0); the 16 vendored fixtures are blob-identical to KISS `origin/main` `9db3eab1` (R3.17). No code change; not breaking.
+
 ## [0.9.1] — 2026-12-17
 
 - CI only: the licence check is now coderipper SUP-016 alone (repinned to 0.52.4); `.github/spdx_gate.py` is removed. Before removal a committed header-less `.rs` and a committed `.js` (unlisted extension) were both flagged by `coderipper check SUP-016 --deny medium` and then removed. No code change; not breaking.
