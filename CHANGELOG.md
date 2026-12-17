@@ -5,6 +5,10 @@ All notable changes to the published crates (`kiss-classify-vocab`, `kiss-ops-vo
 conformance crate is unpublished. Format follows [Keep a Changelog]; versions are
 [SemVer].
 
+## [0.9.1] — 2026-12-17
+
+- CI only: the licence check is now coderipper SUP-016 alone (repinned to 0.52.4); `.github/spdx_gate.py` is removed. Before removal a committed header-less `.rs` and a committed `.js` (unlisted extension) were both flagged by `coderipper check SUP-016 --deny medium` and then removed. No code change; not breaking.
+
 ## [0.9.0] — 2026-12-14
 
 **BREAKING.** `Dtype::ALL` is now `[Dtype; 38]`, so code that names its length no longer compiles. Number proposed, the PM allocates.
