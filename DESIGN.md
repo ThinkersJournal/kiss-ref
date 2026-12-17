@@ -151,6 +151,8 @@ a new commit in a new release**, not by tracking drafts — a differential resul
 against the commit it was measured on, so each release cites its pin. (0.3.1/0.3.2 are docs/metadata
 only and bind the same `19c3ad7` as 0.3.0.)
 
+**The 0.9.x line binds KISS `870eb2b`** (`sk8`, KISS-Conformance 0.36.0, union batch 4: 38 dtypes; kiss-ref models no KISS-Contract document, so contract_version 5 binds nothing here). The 16 vendored fixtures under `crates/kiss-ref-conformance/fixtures/kiss-corpus/` (both manifests, whose headers read `structure_key_schema_version` 8 and `token_prefix` `sk8`, and the 14 vector files) were compared by blob hash (`git hash-object`) with KISS `conformance/corpus/` at `origin/main` `9db3eab1` (2026-12-17) and are identical. The 0.4.x text below is kept as history of that line.
+
 **The 0.4.x line binds KISS `a33282c`** (2026-10-11; `sk5`, KISS-Contract `contract_version` 3 — KISS #535). Between the
 earlier 0.4 pin `904a4b4` and `a33282c` the op corpus, `op_manifest.json` and the 24 dtype rows are byte-identical; what
 changed is the `structure_key` schema (derived `cell_class`, keyed `dequant_form`) and the Contract field rename, none of
