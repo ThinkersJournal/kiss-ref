@@ -5,6 +5,13 @@ All notable changes to the published crates (`kiss-classify-vocab`, `kiss-ops-vo
 conformance crate is unpublished. Format follows [Keep a Changelog]; versions are
 [SemVer].
 
+## [0.10.0] — 2026-12-23
+
+**BREAKING.** `Dtype::ALL` is now `[Dtype; 39]`, so code that names its length no longer compiles. Number proposed, the PM allocates.
+
+- `kiss-classify-vocab::Dtype` gains `S1z4m11` (KISS union batch 5, kiss-conformance 0.38.1, KISS-CLASSIFY-6.1-0024), appended after `U2`. It is a signed 16-bit integer with range `[-2047, 2047]`, distinct from `i16`. The standard states no in-memory encoding, so no evaluator here assumes one.
+- Vendored `dtype_manifest.json` re-vendored from KISS `8c0b63d` (39 rows; blob `79ecba89`).
+
 ## [0.9.2] — 2026-12-17
 
 - Docs only: `DESIGN.md` spec pin now reads the 0.9.x line binds KISS `870eb2b` (`sk8`, conformance 0.36.0); the 16 vendored fixtures are blob-identical to KISS `origin/main` `9db3eab1` (R3.17). No code change; not breaking.

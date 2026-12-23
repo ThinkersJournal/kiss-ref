@@ -50,7 +50,7 @@ pub enum NumericKind {
     Complex,
 }
 
-/// The KISS-Classify §6.1 pinned scalar dtype set — exactly 38 dtypes (24 at sk4/sk5; the three MX element formats are additive at sk6; the seven union-batch-1 tokens are additive at kiss-conformance 0.24.0; `f8e4m3b15` at 0.25.0; `f8ue5m3` at 0.35.0; `i2`/`u2` at 0.36.0).
+/// The KISS-Classify §6.1 pinned scalar dtype set — exactly 39 dtypes (24 at sk4/sk5; the three MX element formats are additive at sk6; the seven union-batch-1 tokens are additive at kiss-conformance 0.24.0; `f8e4m3b15` at 0.25.0; `f8ue5m3` at 0.35.0; `i2`/`u2` at 0.36.0).
 ///
 /// Token spelling is normative and case-sensitive (KISS-CLASSIFY §6.1 / the same
 /// exact-spelling discipline KISS-OPS-6.1-0002 applies to ops). At sk4 the integer
@@ -166,12 +166,16 @@ pub enum Dtype {
     I2,
     /// Unsigned 2-bit, range [0, 3], packed as `i2` (§6.1-0023). Additive (union batch 4).
     U2,
+    /// Signed 16-bit integer with magnitude up to 2047, value range `[-2047, 2047]` (§6.1-0024). A distinct
+    /// dtype from `i16`. Its in-memory encoding is not stated by the standard, so nothing here assumes
+    /// sign-magnitude or two's-complement. A storage name: it adds no operation. Additive (union batch 5).
+    S1z4m11,
 }
 
 impl Dtype {
     /// Every dtype in the KISS-Classify §6.1 set, in table order. The coverage
     /// gate iterates this to enumerate the (op × dtype) matrix.
-    pub const ALL: [Dtype; 38] = [
+    pub const ALL: [Dtype; 39] = [
         Dtype::F16,
         Dtype::Bf16,
         Dtype::F32,
@@ -210,6 +214,7 @@ impl Dtype {
         Dtype::F8ue5m3,
         Dtype::I2,
         Dtype::U2,
+        Dtype::S1z4m11,
     ];
 
     /// The normative, case-sensitive KISS token for this dtype.
@@ -253,6 +258,7 @@ impl Dtype {
             Dtype::F8ue5m3 => "f8ue5m3",
             Dtype::I2 => "i2",
             Dtype::U2 => "u2",
+            Dtype::S1z4m11 => "s1z4m11",
         }
     }
 
@@ -295,6 +301,7 @@ impl Dtype {
             | Dtype::I64
             | Dtype::I4
             | Dtype::I2
+            | Dtype::S1z4m11
             | Dtype::I128
             | Dtype::I256 => NumericKind::Int,
             Dtype::U8
@@ -317,7 +324,7 @@ impl Dtype {
     /// sub-byte types). A scale's width self-check is `exp + mantissa` (§6.1-0013).
     pub const fn bits(self) -> u16 {
         match self {
-            Dtype::F16 | Dtype::Bf16 | Dtype::I16 | Dtype::U16 => 16,
+            Dtype::F16 | Dtype::Bf16 | Dtype::I16 | Dtype::U16 | Dtype::S1z4m11 => 16,
             Dtype::F32 | Dtype::I32 | Dtype::U32 => 32,
             Dtype::F64 | Dtype::I64 | Dtype::U64 => 64,
             Dtype::I8
@@ -410,10 +417,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn classify_dtype_set_has_exactly_thirty_eight() {
-        // KISS-CLASSIFY-6.1-0001: the scalar dtype set is exactly 38 tokens (24 at sk4, +3 MX element formats at sk6,
-        // +7 union-batch-1 tokens at kiss-conformance 0.24.0; +1 reserved at 0.25.0; +1 scale at 0.35.0; +2 2-bit at 0.36.0).
-        assert_eq!(Dtype::ALL.len(), 38);
+    fn classify_dtype_set_has_exactly_thirty_nine() {
+        // KISS-CLASSIFY-6.1-0001: the scalar dtype set is exactly 39 tokens (24 at sk4, +3 MX element formats at sk6,
+        // +7 union-batch-1 tokens at kiss-conformance 0.24.0; +1 reserved at 0.25.0; +1 scale at 0.35.0; +2 2-bit at 0.36.0; +1 at 0.38.1).
+        assert_eq!(Dtype::ALL.len(), 39);
     }
 
     #[test]
@@ -432,11 +439,11 @@ mod tests {
         for d in Dtype::ALL {
             assert_eq!(Dtype::from_token(d.token()), Some(d), "round-trip {d:?}");
         }
-        // Uniqueness: 38 distinct tokens.
+        // Uniqueness: 39 distinct tokens.
         let mut toks: Vec<&str> = Dtype::ALL.iter().map(|d| d.token()).collect();
         toks.sort_unstable();
         toks.dedup();
-        assert_eq!(toks.len(), 38, "all 38 tokens must be distinct");
+        assert_eq!(toks.len(), 39, "all 39 tokens must be distinct");
     }
 
     #[test]
@@ -525,6 +532,16 @@ mod tests {
             );
             assert_eq!(Dtype::ALL[ordinal], d, "appended: no earlier ordinal moves");
         }
+    }
+
+    #[test]
+    fn classify_s1z4m11_is_a_16_bit_signed_storage_dtype() {
+        // KISS-CLASSIFY-6.1-0024 (kiss-conformance 0.38.1); literals from the clause.
+        let d = Dtype::from_token("s1z4m11").expect("recognized");
+        assert_eq!((d.bits(), d.numeric_kind()), (16, NumericKind::Int));
+        assert!(!d.declines_compute() && !d.is_reserved(), "usable");
+        assert_ne!(d, Dtype::I16, "a distinct dtype from i16");
+        assert_eq!(Dtype::ALL[38], d, "appended: no earlier ordinal moves");
     }
 
     #[test]
